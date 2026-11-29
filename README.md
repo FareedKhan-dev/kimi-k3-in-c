@@ -616,14 +616,16 @@ Run scripts/k3-doctor.sh to see which one this machine fits.
 
 ![What each preset actually costs in memory](docs/images/preset_ladder.png)
 
-The boundaries come from the measured ladder, and the doctor keys on `MemAvailable` rather
-than `MemTotal`:
+The boundaries come from the measured ladder, and the doctor keys on available memory
+(Linux `MemAvailable` capped by any cgroup limit, macOS `host_statistics64`, Windows
+commit headroom) rather than `MemTotal`:
 
 ```bash
 if   [ "$AVAIL_GB" -ge 192 ]; then PRESET=server;      EXPECT="~6 s/token"
 elif [ "$AVAIL_GB" -ge  96 ]; then PRESET=workstation; EXPECT="~6-20 s/token"
 elif [ "$AVAIL_GB" -ge  32 ]; then PRESET=desktop;     EXPECT="~24 s/token"
 elif [ "$AVAIL_GB" -ge  10 ]; then PRESET=laptop;      EXPECT="~27 s/token"
+elif [ "$AVAIL_GB" -ge   6 ]; then PRESET=ultra;       EXPECT="slow; streamed model tables, 1 state slot"
 else PRESET=""; fi
 ```
 
